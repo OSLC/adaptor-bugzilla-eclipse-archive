@@ -37,17 +37,26 @@
 
 <%@page import="se.kth.md.it.bcm.resources.BugzillaChangeRequest"%>
 <%@page import="se.kth.md.it.bcm.resources.BugzDomainConstants"%>
-<%@page import="se.kth.md.it.bcm.resources.Person"%>
-<%@page import="se.kth.md.it.bcm.bugzilla.BugzillaArchive"%>
-<%@page import="se.kth.md.it.bcm.bugzilla.Bug"%>
-<%@page import="se.kth.md.it.bcm.bugzilla.Comment"%>
 
 <%@ page contentType="text/html" language="java" pageEncoding="UTF-8" %>
 
-<% 
+<%
   BugzillaChangeRequest aBugzillaChangeRequest = (BugzillaChangeRequest) request.getAttribute("aBugzillaChangeRequest");
   String catalogUrl = UriBuilder.fromUri(OSLC4JUtils.getServletURI()).path("/catalog/singleton").build().toString();
-  Method method = null;
+%>
+<%!
+  private boolean isSafeHref(Object value) {
+    if (value == null) {
+      return false;
+    }
+    try {
+      URI uri = value instanceof URI ? (URI) value : URI.create(value.toString());
+      String scheme = uri.getScheme();
+      return "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
+    } catch (IllegalArgumentException e) {
+      return false;
+    }
+  }
 %>
 <html lang="en">
 <head>
@@ -55,7 +64,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title><%= aBugzillaChangeRequest.toString() %></title>
+  <title><c:out value="<%= aBugzillaChangeRequest.toString() %>"/></title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
@@ -68,59 +77,6 @@
       setupUiPreviewOnPopover(document.querySelectorAll("a.oslc-resource-link"));
     });
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <style>
-      body {
-          font-family: 'Fira Sans', sans-serif;
-          background-color: #f8f9fa;
-      }
-      .page-header {
-          margin-bottom: 2rem;
-      }
-      .card {
-          box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-          border: none;
-          margin-bottom: 2rem;
-      }
-      .card-header {
-          background-color: #fff;
-          border-bottom: 1px solid #eee;
-          font-weight: 600;
-          cursor: pointer;
-      }
-      dt {
-          color: #6c757d;
-          font-weight: 500;
-          font-size: 0.9rem;
-      }
-      .dl-horizontal dt {
-          float: left;
-          width: 160px;
-          overflow: hidden;
-          clear: left;
-          text-align: right;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-      }
-      .dl-horizontal dd {
-          margin-left: 180px;
-      }
-      .card-header::before {
-          content: "\25B6";
-          display: inline-block;
-          margin-right: 0.5rem;
-          font-size: 0.75rem;
-          transition: transform 0.2s ease-in-out;
-      }
-      .card-header[aria-expanded="true"]::before {
-          transform: rotate(90deg);
-      }
-      .card-header[aria-expanded="false"]::before {
-          transform: rotate(0deg);
-      }
-  </style>
 </head>
 
 <body>
@@ -134,524 +90,1124 @@
       </ul>
     </div>
   </nav>
-
 <!-- Begin page content -->
-<div class="container py-4">
+<div class="container">
     <div class="page-header">
-        <h1 class="display-5 mb-4"><%= aBugzillaChangeRequest.toString() %></h1>
+        <h1>BugzillaChangeRequest: <c:out value="<%= aBugzillaChangeRequest.toString() %>"/></h1>
+        <%
+        URI shapeUri = UriBuilder.fromUri(OSLC4JUtils.getServletURI()).path(OslcConstants.PATH_RESOURCE_SHAPES).path(BugzDomainConstants.BUGZILLACHANGEREQUEST_PATH).build();
+        Collection<URI> types = aBugzillaChangeRequest.getTypes();   
+        %>
+        <p class="lead">Resource URI:&nbsp;
+        <jsp:include page="/se/kth/md/it/bcm/bugzillachangerequesttohtml.jsp"></jsp:include>
+        </p>
+        <p class="lead">Shape:&nbsp;
+        <a href="<c:out value="<%=shapeUri%>"/>"><c:out value="<%=shapeUri%>"/></a>
+        </p>
+        <p class="lead">rdf:type(s):</p>
+        <ul>
+        <%for (URI type : aBugzillaChangeRequest.getTypes()) {%>
+        <% if (isSafeHref(type)) { %>
+        <li><a href="<c:out value="<%=type%>"/>"><c:out value="<%=type%>"/></a></li>
+        <% } else { %>
+        <li><c:out value="<%=type%>"/></li>
+        <% } %>
+        <%}%>
+        </ul>
     </div>
-
-    <!-- Details Group -->
-    <div class="card">
-        <div class="card-header" data-bs-toggle="collapse" href="#collapseDetails" role="button" aria-expanded="true" aria-controls="collapseDetails">Details</div>
-        <div class="collapse show" id="collapseDetails">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-4">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getIdentifier"); %>
-                        <dt class="col-sm-6 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-6">
-                        <% if (aBugzillaChangeRequest.getIdentifier() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getIdentifier().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-8">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getTitle"); %>
-                        <dt class="col-sm-3 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-9">
-                        <% if (aBugzillaChangeRequest.getTitle() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getTitle().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-4">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getStatus"); %>
-                        <dt class="col-sm-6 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-6">
-                        <% 
-                        if (aBugzillaChangeRequest.getStatus() == null) { 
-                            out.write("<em>null</em>"); 
-                        } else { 
-                            String status = aBugzillaChangeRequest.getStatus().toString();
-                            String badgeClass = "bg-secondary";
-                            if (status.equalsIgnoreCase("NEW") || status.equalsIgnoreCase("UNCONFIRMED")) {
-                                badgeClass = "bg-primary";
-                                if (aBugzillaChangeRequest.getSubject().contains("Status: Abandoned")) {
-                                    badgeClass = "bg-warning text-dark";
-                                }
-                            }
-                            else if (status.equalsIgnoreCase("RESOLVED") || status.equalsIgnoreCase("VERIFIED")) badgeClass = "bg-success";
-                            else if (status.equalsIgnoreCase("CLOSED")) badgeClass = "bg-dark";
-                            else if (status.equalsIgnoreCase("IN_PROGRESS") || status.equalsIgnoreCase("ASSIGNED")) badgeClass = "bg-info text-dark";
-                            
-                            out.write("<span class=\"badge rounded-pill " + badgeClass + "\">" + status + "</span>"); 
-                        } 
-                        %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-8">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getShortTitle"); %>
-                        <dt class="col-sm-3 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-9">
-                        <% if (aBugzillaChangeRequest.getShortTitle() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getShortTitle().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-12">
-                     <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getDescription"); %>
-                        <dt class="col-sm-2 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-10">
-                        <% if (aBugzillaChangeRequest.getDescription() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getDescription().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-            </div>
-        </div>
-        </div>
-    </div>
-
-    <!-- Comments Section -->
-    <%
-    Bug bug = BugzillaArchive.getInstance().getBug(Integer.parseInt(aBugzillaChangeRequest.getIdentifier()));
-    if (bug != null && bug.getComments() != null && !bug.getComments().isEmpty()) {
-        // Filter out the first comment (description) and private comments for the comments section
-        int commentCount = 0;
-        for (Comment comment : bug.getComments()) {
-            if (comment.getCommentCount() > 0 && !comment.isPrivate()) {
-                commentCount++;
+        <h2>Properties</h2>
+        <div>
+          <% Method method = null; %>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getPriority"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="The Bugzilla priority for this change request."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getPriority() == null) {
+                out.write("<em>null</em>");
             }
-        }
-        
-        if (commentCount > 0) {
-    %>
-    <div class="card">
-        <div class="card-header" data-bs-toggle="collapse" href="#collapseComments" role="button" aria-expanded="true" aria-controls="collapseComments">Comments (<%= commentCount %>)</div>
-        <div class="collapse show" id="collapseComments">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-12">
-                    <%
-                    for (Comment comment : bug.getComments()) {
-                        if (comment.getCommentCount() > 0 && !comment.isPrivate()) {
-                            request.setAttribute("comment", comment);
-                    %>
-                    <div class="card mb-3">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-9">
-                                    <p class="card-text"><c:out value="${comment.thetext}" default=""/></p>
-                                </div>
-                                <div class="col-md-3 text-end">
-                                    <small class="text-muted">
-                                    <c:choose>
-                                        <c:when test="${not empty comment.whoName}">
-                                            <c:out value="${comment.whoName}"/>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <c:out value="${comment.who}"/>
-                                        </c:otherwise>
-                                    </c:choose>
-                                    <br/>
-                                    <c:out value="${comment.bugWhen}"/>
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <%
-                            request.removeAttribute("comment");
-                        }
-                    }
-                    %>
-                </div>
-            </div>
-        </div>
-        </div>
-    </div>
-    <%
-        }
-    }
-    %>
-    
-    <!-- People Group -->
-    <div class="card">
-        <div class="card-header" data-bs-toggle="collapse" href="#collapsePeople" role="button" aria-expanded="true" aria-controls="collapsePeople">People</div>
-        <div class="collapse show" id="collapsePeople">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getCreator"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% 
-                        Iterator<Person> creatorItr = aBugzillaChangeRequest.getCreator().iterator();
-                        while(creatorItr.hasNext()) {
-                            Person next = creatorItr.next();
-                            request.setAttribute("aPerson", next); 
-                        %>
-                            <jsp:include page="/se/kth/md/it/bcm/persontohtml.jsp"><jsp:param name="asLocalResource" value="true"/></jsp:include>
-                        <% 
-                            request.removeAttribute("aPerson");
-                            if (creatorItr.hasNext()) { out.write(", "); }
-                        } 
-                        %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getCreated"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.getCreated() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getCreated().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getContributor"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% 
-                        Iterator<Person> contributorItr = aBugzillaChangeRequest.getContributor().iterator();
-                        while(contributorItr.hasNext()) {
-                            Person next = contributorItr.next();
-                            request.setAttribute("aPerson", next); 
-                        %>
-                            <jsp:include page="/se/kth/md/it/bcm/persontohtml.jsp"><jsp:param name="asLocalResource" value="true"/></jsp:include>
-                        <% 
-                            request.removeAttribute("aPerson");
-                            if (contributorItr.hasNext()) { out.write(", "); }
-                        } 
-                        %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getModified"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.getModified() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getModified().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-            </div>
-        </div>
-        </div>
-    </div>
-
-    <!-- Categories Group -->
-    <div class="card">
-        <div class="card-header" data-bs-toggle="collapse" href="#collapseCategories" role="button" aria-expanded="true" aria-controls="collapseCategories">Categories</div>
-        <div class="collapse show" id="collapseCategories">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getProduct"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.getProduct() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getProduct().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getComponent"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.getComponent() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getComponent().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getVersion"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.getVersion() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getVersion().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getPlatform"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.getPlatform() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getPlatform().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getOperatingSystem"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.getOperatingSystem() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getOperatingSystem().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getPriority"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.getPriority() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getPriority().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getDctermsType"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <ul>
-                        <% for(Object next : aBugzillaChangeRequest.getDctermsType()) { %>
-                            <li><jsp:include page="/se/kth/md/it/bcm/typetohtml.jsp"><jsp:param name="asLocalResource" value="true"/></jsp:include></li>
-                        <% } %>
-                        </ul>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getSubject"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% 
-                        for(String next : aBugzillaChangeRequest.getSubject()) { 
-                            String pillClass = "bg-secondary";
-                            if ("Status: Abandoned".equals(next)) pillClass = "bg-danger";
-                            out.write("<span class=\"badge rounded-pill " + pillClass + " me-1\">" + next + "</span>"); 
-                        } 
-                        %>
-                        </dd>
-                    </dl>
-                </div>
-            </div>
-        </div>
-        </div>
-    </div>
-
-    <!-- Tracking Group -->
-    <div class="card">
-        <div class="card-header" data-bs-toggle="collapse" href="#collapseTracking" role="button" aria-expanded="true" aria-controls="collapseTracking">Tracking</div>
-        <div class="collapse show" id="collapseTracking">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getCloseDate"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.getCloseDate() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getCloseDate().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("isFixed"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.isFixed() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.isFixed().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                 <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("isInprogress"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.isInprogress() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.isInprogress().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("isClosed"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.isClosed() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.isClosed().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("isApproved"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.isApproved() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.isApproved().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("isReviewed"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.isReviewed() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.isReviewed().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                 <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("isVerified"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.isVerified() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.isVerified().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getDiscussedBy"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if ((aBugzillaChangeRequest.getDiscussedBy() == null) || (aBugzillaChangeRequest.getDiscussedBy().getValue() == null)) { out.write("<em>null</em>"); } else { out.write("<a href=\"" + aBugzillaChangeRequest.getDiscussedBy().getValue().toString() + "\" class=\"oslc-resource-link\">"); out.write(aBugzillaChangeRequest.getDiscussedBy().getValue().toString()); out.write("</a>"); } %>
-                        </dd>
-                    </dl>
-                </div>
-
-                <!-- Links Section in Tracking -->
-                <% 
-                // Helper to render links
-                String[] linkMethods = {
-                    "getAffectedByDefect", "getAffectsPlanItem", "getAffectsRequirement", 
-                    "getAffectsTestResult", "getBlocksTestExecutionRecord", 
-                    "getImplementsRequirement", "getRelatedChangeRequest", 
-                    "getRelatedTestCase", "getRelatedTestExecutionRecord", 
-                    "getRelatedTestPlan", "getRelatedTestScript", 
-                    "getTestedByTestCase", "getTracksChangeSet", "getTracksRequirement"
-                };
-                
-                for(String methodName : linkMethods) {
-                    method = BugzillaChangeRequest.class.getMethod(methodName);
-                    // Dynamically invoke to get Collection<Link>
-                    Collection<Link> links = (Collection<Link>) method.invoke(aBugzillaChangeRequest);
+            else {
                 %>
-                <div class="col-md-6">
-                    <dl class="row">
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <ul>
-                        <% 
-                        for(Link next : links) {
-                            if (next.getValue() == null) {
-                                out.write("<li>" + "<em>null</em>" + "</li>");
-                            }
-                            else {
-                                out.write("<li>" + "<a href=\"" + next.getValue().toString() + "\" class=\"oslc-resource-link\">" + next.getValue().toString() + "</a>" + "</li>");
-                            }
-                        }
-                        %> 
-                        </ul>
-                        </dd>
-                    </dl>
-                </div>
-                <% } %>
-            </div>
+                <c:out value="<%=aBugzillaChangeRequest.getPriority()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getPlatform"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="The Bugzilla platform for this change request."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getPlatform() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getPlatform()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getVersion"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="The Bugzilla version for this change request."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getVersion() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getVersion()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getComponent"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="The Bugzilla product definition for this change request."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getComponent() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getComponent()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getProduct"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title=""><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getProduct() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getProduct()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getOperatingSystem"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="The Bugzilla operating system for this change request."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getOperatingSystem() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getOperatingSystem()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getAffectedByDefect"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Change request is affected by a reported defect. It is likely that the target resource will be an oslc_cm:ChangeRequest but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getAffectedByDefect()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getAffectsPlanItem"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Change request affects a plan item. It is likely that the target resource will be an oslc_cm:ChangeRequest but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getAffectsPlanItem()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getAffectsRequirement"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Change request affecting a Requirement. It is likely that the target resource will be an oslc_rm:Requirement but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getAffectsRequirement()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getAffectsTestResult"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Associated QM resource that is affected by this Change Request. It is likely that the target resource will be an oslc_qm:TestResult but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getAffectsTestResult()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getBlocksTestExecutionRecord"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Associated QM resource that is blocked by this Change Request. It is likely that the target resource will be an oslc_qm:TestExecutionRecord but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getBlocksTestExecutionRecord()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getContributor"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Contributor or contributors to the resource. It is likely that the target resource will be a foaf:Person but that is not necessarily the case. "><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Object next : aBugzillaChangeRequest.getContributor()) {
+                %>
+                <li> 
+                <jsp:include page="/se/kth/md/it/bcm/persontohtml.jsp">
+                    <jsp:param name="asLocalResource" value="true"/>
+                    </jsp:include>
+                </li> 
+                <%
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getCreator"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Creator or creators of resource (reference: Dublin Core). It is likely that the target resource will be a foaf:Person but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Object next : aBugzillaChangeRequest.getCreator()) {
+                %>
+                <li> 
+                <jsp:include page="/se/kth/md/it/bcm/persontohtml.jsp">
+                    <jsp:param name="asLocalResource" value="true"/>
+                    </jsp:include>
+                </li> 
+                <%
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getDctermsType"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="A short string representation for the type, example 'Defect'."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Object next : aBugzillaChangeRequest.getDctermsType()) {
+                %>
+                <li> 
+                <jsp:include page="/se/kth/md/it/bcm/typetohtml.jsp">
+                    <jsp:param name="asLocalResource" value="true"/>
+                    </jsp:include>
+                </li> 
+                <%
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getImplementsRequirement"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Implements associated Requirement. It is likely that the target resource will be an oslc_rm:Requirement but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getImplementsRequirement()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getRelatedChangeRequest"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="This relationship is loosely coupled and has no specific meaning. It is likely that the target resource will be an oslc_cm:ChangeRequest but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getRelatedChangeRequest()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getRelatedTestCase"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Related QM test case resource. It is likely that the target resource will be an oslc_qm:TestCase but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getRelatedTestCase()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getRelatedTestExecutionRecord"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Related to a QM test execution resource. It is likely that the target resource will be an oslc_qm:TestExecutionRecord but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getRelatedTestExecutionRecord()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getRelatedTestPlan"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Related QM test plan resource. It is likely that the target resource will be an oslc_qm:TestPlan but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getRelatedTestPlan()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getRelatedTestScript"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Related QM test script resource. It is likely that the target resource will be an oslc_qm:TestScript but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getRelatedTestScript()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getSubject"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Tag or keyword for a resource. Each occurrence of a dcterms:subject property denotes an additional tag for the resource."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            Iterator<String> subjectItr = aBugzillaChangeRequest.getSubject().iterator();
+            while(subjectItr.hasNext()) {
+                %>
+                <li><c:out value="<%=subjectItr.next()%>"/></li>
+                <%
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getTestedByTestCase"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Test case by which this change request is tested. It is likely that the target resource will be an oslc_qm:TestCase but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getTestedByTestCase()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getTracksChangeSet"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Tracks SCM change set resource. It is likely that the target resource will be an oslc_scm:ChangeSet but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getTracksChangeSet()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getTracksRequirement"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Tracks the associated Requirement or Requirement ChangeSet resources. It is likely that the target resource will be an oslc_rm:Requirement but that is not necessarily the case."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            for(Link next : aBugzillaChangeRequest.getTracksRequirement()) {
+                if (next.getValue() == null) {
+                    out.write("<li>" + "<em>null</em>" + "</li>");
+                }
+                else {
+                    if (isSafeHref(next.getValue())) {
+                    %>
+                    <li><a href="<c:out value="<%=next.getValue()%>"/>" class="oslc-resource-link"><c:out value="<%=next.getValue()%>"/></a></li>
+                    <%
+                    }
+                    else {
+                    %>
+                    <li><c:out value="<%=next.getValue()%>"/></li>
+                    <%
+                    }
+                }
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getRdfType"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="The resource type URIs."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <ul>
+            <%
+            Iterator<URI> rdfTypeItr = aBugzillaChangeRequest.getRdfType().iterator();
+            while(rdfTypeItr.hasNext()) {
+                %>
+                <li><c:out value="<%=rdfTypeItr.next()%>"/></li>
+                <%
+            }
+            %>
+            </ul>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("isApproved"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Whether or not the Change Request has been approved."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.isApproved() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.isApproved()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("isClosed"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Whether or not the Change Request is completely done, no further fixes or fix verification is needed."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.isClosed() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.isClosed()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getCloseDate"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="The date at which no further activity or work is intended to be conducted."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getCloseDate() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getCloseDate()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getCreated"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Timestamp of resource creation"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getCreated() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getCreated()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getDescription"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Descriptive text about resource represented as rich text in XHTML content. SHOULD include only content that is valid and suitable inside an XHTML <div> element. "><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getDescription() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getDescription()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getDiscussedBy"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="A series of notes and comments about this resource."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if ((aBugzillaChangeRequest.getDiscussedBy() == null) || (aBugzillaChangeRequest.getDiscussedBy().getValue() == null)) {
+                out.write("<em>null</em>");
+            }
+            else {
+                URI referenceUri = aBugzillaChangeRequest.getDiscussedBy().getValue();
+                if (isSafeHref(referenceUri)) {
+                %>
+                <a href="<c:out value="<%=referenceUri%>"/>" class="oslc-resource-link"><c:out value="<%=referenceUri%>"/></a>
+                <%
+                }
+                else {
+                %>
+                <c:out value="<%=referenceUri%>"/>
+                <%
+                }
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("isFixed"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Whether or not the Change Request has been fixed."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.isFixed() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.isFixed()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getIdentifier"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="A unique identifier for a resource. Typically read-only and assigned by the service provider when a resource is created. Not typically intended for end-user display."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getIdentifier() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getIdentifier()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("isInprogress"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Whether or not the Change Request in a state indicating that active work is occurring. If oslc_cm:inprogress is true, then oslc_cm:fixed and oslc_cm:closed must also be false"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.isInprogress() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.isInprogress()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getInstanceShape"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="The URI of a Resource Shape that describes the possible properties, occurrence, value types, allowed values and labels. This shape information is useful in displaying the subject resource as well as guiding clients in performing modifications. Instance shapes may be specific to the authenticated user associated with the request that retrieved the resource, the current state of the resource and other factors and thus should not be cached."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if ((aBugzillaChangeRequest.getInstanceShape() == null) || (aBugzillaChangeRequest.getInstanceShape().getValue() == null)) {
+                out.write("<em>null</em>");
+            }
+            else {
+                URI referenceUri = aBugzillaChangeRequest.getInstanceShape().getValue();
+                if (isSafeHref(referenceUri)) {
+                %>
+                <a href="<c:out value="<%=referenceUri%>"/>" class="oslc-resource-link"><c:out value="<%=referenceUri%>"/></a>
+                <%
+                }
+                else {
+                %>
+                <c:out value="<%=referenceUri%>"/>
+                <%
+                }
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getModified"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Timestamp last latest resource modification"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getModified() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getModified()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("isReviewed"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Whether or not the Change Request has been reviewed."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.isReviewed() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.isReviewed()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getServiceProvider"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="A link to the resource's OSLC Service Provider. There may be cases when the subject resource is available from a service provider that implements multiple domain specifications, which could result in multiple values for this property. "><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getServiceProvider() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getServiceProvider()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getShortTitle"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Shorter form of dcterms:title for the resource represented as rich text in XHTML content. SHOULD include only content that is valid inside an XHTML <span> element."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getShortTitle() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getShortTitle()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getStatus"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Used to indicate the status of the change request based on values defined by the service provider. Most often a read-only property. Some possible values may include: 'Submitted', 'Done', 'InProgress', etc."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getStatus() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getStatus()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("getTitle"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Title of the resource represented as rich text in XHTML content. SHOULD include only content that is valid inside an XHTML <span> element. "><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.getTitle() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.getTitle()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
+          <dl class="row">
+            <% method = BugzillaChangeRequest.class.getMethod("isVerified"); %>
+            <% if (isSafeHref(method.getAnnotation(OslcPropertyDefinition.class).value())) { %>
+            <dt class="col-sm-2 text-end"><a href="<c:out value="<%=method.getAnnotation(OslcPropertyDefinition.class).value()%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="Whether or not the resolution or fix of the Change Request has been verified."><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></a></dt>
+            <% } else { %>
+            <dt class="col-sm-2 text-end"><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
+            <% } %>
+            <dd class="col-sm-9">
+            <%
+            if (aBugzillaChangeRequest.isVerified() == null) {
+                out.write("<em>null</em>");
+            }
+            else {
+                %>
+                <c:out value="<%=aBugzillaChangeRequest.isVerified()%>"/>
+                <%
+            }
+            %>
+            
+            </dd>
+          </dl>
         </div>
-        </div>
-    </div>
-
-    <!-- OSLC Metadata Group -->
-    <div class="card">
-        <div class="card-header collapsed" data-bs-toggle="collapse" href="#collapseOslcMetadata" role="button" aria-expanded="false" aria-controls="collapseOslcMetadata">OSLC Metadata</div>
-        <div class="collapse" id="collapseOslcMetadata">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-12">
-                     <dl class="row mb-1">
-                        <dt class="col-sm-2 text-end">Resource URI</dt>
-                        <dd class="col-sm-10">
-                        <jsp:include page="/se/kth/md/it/bcm/bugzillachangerequesttohtml.jsp"></jsp:include>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-12">
-                    <dl class="row mb-1">
-                         <dt class="col-sm-2 text-end">Shape</dt>
-                         <dd class="col-sm-10">
-                            <% 
-                            URI shapeUri = UriBuilder.fromUri(OSLC4JUtils.getServletURI()).path(OslcConstants.PATH_RESOURCE_SHAPES).path(BugzDomainConstants.BUGZILLACHANGEREQUEST_PATH).build();
-                            %>
-                            <a href="<%=shapeUri%>"><%=shapeUri%></a>
-                         </dd>
-                    </dl>
-                </div>
-                <div class="col-md-12">
-                    <dl class="row mb-1">
-                        <dt class="col-sm-2 text-end">rdf:type(s)</dt>
-                        <dd class="col-sm-10">
-                            <ul>
-                            <%for (URI type : aBugzillaChangeRequest.getTypes()) {%> 
-                            <li><a href="<%=type%>"><%=type%></a></li>
-                            <%}%>
-                            </ul>
-                        </dd>
-                    </dl>
-                </div>
-                 <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getServiceProvider"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if (aBugzillaChangeRequest.getServiceProvider() == null) { out.write("<em>null</em>"); } else { out.write(aBugzillaChangeRequest.getServiceProvider().toString()); } %>
-                        </dd>
-                    </dl>
-                </div>
-                <div class="col-md-6">
-                    <dl class="row mb-1">
-                        <% method = BugzillaChangeRequest.class.getMethod("getInstanceShape"); %>
-                        <dt class="col-sm-4 text-end"><a href="<%=method.getAnnotation(OslcPropertyDefinition.class).value() %>"><%=method.getAnnotation(OslcName.class).value()%></a></dt>
-                        <dd class="col-sm-8">
-                        <% if ((aBugzillaChangeRequest.getInstanceShape() == null) || (aBugzillaChangeRequest.getInstanceShape().getValue() == null)) { out.write("<em>null</em>"); } else { out.write("<a href=\"" + aBugzillaChangeRequest.getInstanceShape().getValue().toString() + "\" class=\"oslc-resource-link\">"); out.write(aBugzillaChangeRequest.getInstanceShape().getValue().toString()); out.write("</a>"); } %>
-                        </dd>
-                    </dl>
-                </div>
-            </div>
-        </div>
-        </div>
-    </div>
-
-    <!-- Extended Properties -->
-    <% 
-    Map<QName, Object> extendedProperties = aBugzillaChangeRequest.getExtendedProperties();
-    if (!extendedProperties.isEmpty()) {
-    %>
-        <div class="card">
-        <div class="card-header" data-bs-toggle="collapse" href="#collapseExtendedProperties" role="button" aria-expanded="true" aria-controls="collapseExtendedProperties">Extended Properties</div>
-        <div class="collapse show" id="collapseExtendedProperties">
-        <div class="card-body">
-        <div class="row">
-        <% 
-        for (Map.Entry<QName, Object> entry : extendedProperties.entrySet()) 
-        {
-            QName key = entry.getKey();
-            Object value = entry.getValue();
+        <%
+        Map<QName, Object> extendedProperties = aBugzillaChangeRequest.getExtendedProperties();
+        if (!extendedProperties.isEmpty()) {
         %>
-        <div class="col-md-6">
-        <dl class="row mb-1">
-            <dt class="col-sm-4 text-end"><a href="<%=key.getNamespaceURI() + key.getLocalPart() %>"><%=key.getLocalPart()%></a></dt>
-            <dd class="col-sm-8"><%= value.toString()%></dd>
-        </dl>
-        </div>
-        <% 
+            <h3>Extended Properties</h3>
+            <div>
+            <%
+            for (Map.Entry<QName, Object> entry : extendedProperties.entrySet()) 
+            {
+                QName key = entry.getKey();
+                Object value = entry.getValue();
+                String extendedPropertyUri = key.getNamespaceURI() + key.getLocalPart();
+            %>
+            <dl class="row">
+                <% if (isSafeHref(extendedPropertyUri)) { %>
+                <dt class="col-sm-2 text-end"><a href="<c:out value="<%=extendedPropertyUri%>"/>" style="text-decoration-style: dashed;" target="_blank" rel="noopener noreferrer" title="<c:out value="<%=key.getLocalPart()%>"/>"><c:out value="<%=key.getLocalPart()%>"/></a></dt>
+                <% } else { %>
+                <dt class="col-sm-2 text-end"><c:out value="<%=key.getLocalPart()%>"/></dt>
+                <% } %>
+                <dd class="col-sm-9"><c:out value="<%= value %>"/></dd>
+            </dl>
+            <%
+            }
+            %>
+            </div>
+        <%
         }
         %>
-        </div>
-        </div>
-        </div>
-    <% 
-    }
-    %>
 </div>
   <footer class="footer">
     <div class="container">

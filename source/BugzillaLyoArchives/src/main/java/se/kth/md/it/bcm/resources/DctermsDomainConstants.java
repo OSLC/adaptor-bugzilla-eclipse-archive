@@ -36,11 +36,22 @@ public interface DctermsDomainConstants
     @Deprecated(since = "5.0.1")
     public static String DUBLIN_CORE_DOMAIN = "http://purl.org/dc/terms/";
     public static String DUBLIN_CORE_DOMAIN_NAME = "Dublin Core";
-    public static String DUBLIN_CORE_NAMSPACE = "http://purl.org/dc/terms/"; //Vocabulary namespace for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined 
-    public static String DUBLIN_CORE_NAMSPACE_PREFIX = "dcterms"; //Vocabulary prefix for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined
 
-    public static String TYPE_PATH = "type";  //the relative path of the resource shape URL.
-    public static String TYPE_NAMESPACE = DctermsDomainConstants.DUBLIN_CORE_NAMSPACE; //namespace of the rdfs:class the resource describes
-    public static String TYPE_LOCALNAME = "Type"; //localName of the rdfs:class the resource describes
-    public static String TYPE_TYPE = TYPE_NAMESPACE + TYPE_LOCALNAME; //fullname of the rdfs:class the resource describes
+    //Vocabulary namespace for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined 
+    public static String DUBLIN_CORE_NAMSPACE = "http://purl.org/dc/terms/";
+
+    //Vocabulary prefix for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined
+    public static String DUBLIN_CORE_NAMSPACE_PREFIX = "dcterms"; 
+
+    // the relative path of the resource shape URL.
+    public static String TYPE_PATH = "type";
+    
+    // namespace of the rdfs:class the resource describes
+    public static String TYPE_NAMESPACE = DctermsDomainConstants.DUBLIN_CORE_NAMSPACE;
+    
+    // localName of the rdfs:class the resource describes
+    public static String TYPE_LOCALNAME = "Type";
+    
+    // fullname of the rdfs:class the resource describes
+    public static String TYPE_TYPE = TYPE_NAMESPACE + TYPE_LOCALNAME;
 }

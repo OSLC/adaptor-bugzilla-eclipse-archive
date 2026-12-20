@@ -36,11 +36,22 @@ public interface BugzDomainConstants
     @Deprecated(since = "5.0.1")
     public static String BUGZILLA_DOMAIN = "http://www.bugzilla.org/rdf#";
     public static String BUGZILLA_DOMAIN_NAME = "Bugzilla";
-    public static String BUGZILLA_NAMSPACE = "http://www.bugzilla.org/rdf#"; //Vocabulary namespace for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined 
-    public static String BUGZILLA_NAMSPACE_PREFIX = "bugz"; //Vocabulary prefix for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined
 
-    public static String BUGZILLACHANGEREQUEST_PATH = "bugzillaChangeRequest";  //the relative path of the resource shape URL.
-    public static String BUGZILLACHANGEREQUEST_NAMESPACE = BugzDomainConstants.BUGZILLA_NAMSPACE; //namespace of the rdfs:class the resource describes
-    public static String BUGZILLACHANGEREQUEST_LOCALNAME = "BugzillaChangeRequest"; //localName of the rdfs:class the resource describes
-    public static String BUGZILLACHANGEREQUEST_TYPE = BUGZILLACHANGEREQUEST_NAMESPACE + BUGZILLACHANGEREQUEST_LOCALNAME; //fullname of the rdfs:class the resource describes
+    //Vocabulary namespace for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined 
+    public static String BUGZILLA_NAMSPACE = "http://www.bugzilla.org/rdf#";
+
+    //Vocabulary prefix for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined
+    public static String BUGZILLA_NAMSPACE_PREFIX = "bugz"; 
+
+    // the relative path of the resource shape URL.
+    public static String BUGZILLACHANGEREQUEST_PATH = "bugzillaChangeRequest";
+    
+    // namespace of the rdfs:class the resource describes
+    public static String BUGZILLACHANGEREQUEST_NAMESPACE = BugzDomainConstants.BUGZILLA_NAMSPACE;
+    
+    // localName of the rdfs:class the resource describes
+    public static String BUGZILLACHANGEREQUEST_LOCALNAME = "BugzillaChangeRequest";
+    
+    // fullname of the rdfs:class the resource describes
+    public static String BUGZILLACHANGEREQUEST_TYPE = BUGZILLACHANGEREQUEST_NAMESPACE + BUGZILLACHANGEREQUEST_LOCALNAME;
 }

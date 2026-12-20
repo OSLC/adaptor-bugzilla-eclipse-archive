@@ -25,7 +25,7 @@
         <application.filename>BugzillaLyoArchives</application.filename>
         <!-- Start of user code properties
         -->
-        <version.lyo>7.0.0.Beta4</version.lyo>
+        <version.lyo>7.0.0-SNAPSHOT</version.lyo>
         <!-- TODO: Add additional properties here to avoid them be overridden upon future re-generation -->
         <!-- End of user code
         -->
@@ -161,6 +161,14 @@
         <dependency>
             <groupId>org.eclipse.lyo.server</groupId>
             <artifactId>oauth-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.lyo.server</groupId>
+            <artifactId>lyo-server-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.lyo.trs</groupId>
+            <artifactId>trs-server</artifactId>
         </dependency>
         <dependency>
             <groupId>org.eclipse.lyo.server</groupId>

@@ -15,7 +15,7 @@
       <generalConfiguration filesBasePath="../BugzillaLyoArchives/" javaBasePackageName="se.kth.md.it.bcm"/>
       <projectConfiguration lyoVersion="7.0.0-SNAPSHOT" xsi:type="oslc4j_ai:MavenProjectConfiguration" groupId="se.kth.md.it.bcm" artifactId="BugzillaLyoArchives" version="0.3.0-SNAPSHOT"/>
     </configuration>
-    <trsService basePageLimit="50" changeLogPageLimit="50"/>
+    <trsService xsi:type="oslc4j_ai:InmemPagedTrsService" basePageLimit="50" changeLogPageLimit="50"/>
   </adaptorInterfaces>
   <specification>
     <domainSpecifications name="OSLC_CORE" namespaceURI="http://open-services.net/ns/core#" namespacePrefix="//@specification/@domainPrefixes[name='oslc']">
