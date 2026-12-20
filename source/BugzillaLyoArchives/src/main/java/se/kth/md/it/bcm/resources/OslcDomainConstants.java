@@ -36,7 +36,11 @@ public interface OslcDomainConstants
     @Deprecated(since = "5.0.1")
     public static String OSLC_CORE_DOMAIN = "http://open-services.net/ns/core#";
     public static String OSLC_CORE_DOMAIN_NAME = "OSLC_CORE";
-    public static String OSLC_CORE_NAMSPACE = "http://open-services.net/ns/core#"; //Vocabulary namespace for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined 
-    public static String OSLC_CORE_NAMSPACE_PREFIX = "oslc"; //Vocabulary prefix for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined
+
+    //Vocabulary namespace for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined 
+    public static String OSLC_CORE_NAMSPACE = "http://open-services.net/ns/core#";
+
+    //Vocabulary prefix for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined
+    public static String OSLC_CORE_NAMSPACE_PREFIX = "oslc"; 
 
 }

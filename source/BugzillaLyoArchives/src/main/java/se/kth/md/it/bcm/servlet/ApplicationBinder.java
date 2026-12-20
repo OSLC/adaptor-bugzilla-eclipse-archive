@@ -34,7 +34,14 @@ import static se.kth.md.it.bcm.servlet.ServletListener.getConfigurationProperty;
 import static se.kth.md.it.bcm.servlet.ServletListener.getServletUrlPattern;
 import java.util.Set;
 
+import java.net.URI;
+import java.util.ArrayList;
+import org.eclipse.lyo.oslc4j.trs.server.InmemPagedTrs;
+import org.eclipse.lyo.oslc4j.trs.server.PagedTrs;
+import org.eclipse.lyo.oslc4j.trs.server.PagedTrsFactory;
+import org.eclipse.lyo.oslc4j.trs.server.TrsEventHandler;
 import org.eclipse.lyo.oslc4j.core.OSLC4JUtils;
+import org.eclipse.lyo.server.common.LyoAppConfiguration;
 // Start of user code imports
 // End of user code
 // spotless:on
@@ -63,12 +70,14 @@ public class ApplicationBinder extends AbstractBinder {
     
         // Start of user code ConfigureInitialise
         // End of user code
-        bindFactory(LyoConfigurationFactory.class)
-                .to(LyoGeneratedAppConfig.class);
+        bindFactory(LyoAppConfigurationFactory.class)
+                .to(LyoAppConfiguration.class);
         bindAsContract(RestDelegate.class).in(Singleton.class);
         bindFactory(ResourcesFactoryFactory.class).to(ResourcesFactory.class).in(Singleton.class);
     
     
+        bindFactory(InmemTrsEventHandlerFactory.class).to(TrsEventHandler.class).in(Singleton.class);
+        bindFactory(InmemPagedTrsFactory.class).to(PagedTrs.class).in(Singleton.class);
     
         // Start of user code ConfigureFinalize
 
@@ -108,29 +117,13 @@ public class ApplicationBinder extends AbstractBinder {
         public void dispose(ResourcesFactory instance) {
         }
     }
-
-    public static class LyoConfigurationFactory implements Factory<LyoGeneratedAppConfig> {
-        private static final Logger logger = LoggerFactory.getLogger(LyoConfigurationFactory.class);
-
-        private final LyoGeneratedAppConfig instance;
-
+    public static class LyoAppConfigurationFactory implements Factory<LyoAppConfiguration> {
+        private static final Logger logger = LoggerFactory.getLogger(LyoAppConfigurationFactory.class);
+    
+        private final LyoAppConfiguration instance;
+    
         @Inject
-        public LyoConfigurationFactory(ServletContext context) {
-            // TODO: refactor to avoid duplication with contextInitialized()
-            String basePathKey = "baseurl";
-            String fallbackBase = "http://localhost:8080";
-            String servletName = "JAX-RS Servlet";
-
-            String basePathProperty = getConfigurationProperty(basePathKey, fallbackBase, context, ServletListener.class);
-            UriBuilder builder = UriBuilder.fromUri(basePathProperty);
-            String baseUrl = builder.path(context.getContextPath()).build().toString();
-            String servletUrlPattern = "services/";
-            try {
-                servletUrlPattern = getServletUrlPattern(context, servletName);
-            } catch (Exception e1) {
-                logger.error("servletListener encountered problems identifying the servlet URL pattern.", e1);
-            }
-
+        public LyoAppConfigurationFactory(ServletContext context) {
             String corsFriendsString = getConfigurationProperty("cors.friends", "", context, ServletListener.class);
             Set<String> corsFriends;
             if (corsFriendsString == null || corsFriendsString.isEmpty()) {
@@ -141,20 +134,56 @@ public class ApplicationBinder extends AbstractBinder {
                     .filter(s -> !s.isEmpty())
                     .collect(java.util.stream.Collectors.toSet());
             }
-            this.instance = new LyoGeneratedAppConfig(baseUrl, servletUrlPattern, corsFriends);
+            this.instance = new LyoAppConfiguration(OSLC4JUtils.getPublicURI(), OSLC4JUtils.getServletPath(), corsFriends);
         }
-
+    
         @Override
-        public LyoGeneratedAppConfig provide() {
+        public LyoAppConfiguration provide() {
             return instance;
         }
-
+    
         @Override
-        public void dispose(LyoGeneratedAppConfig instance) {
+        public void dispose(LyoAppConfiguration instance) {
             // Noop
         }
     }
-
     
+    static class InmemTrsEventHandlerFactory implements Factory<TrsEventHandler> {
+        // Start of user code TrsEventHandlerInitialise
+        // End of user code
     
+        @Override
+        public TrsEventHandler provide() {
+            ArrayList<URI> uris = new ArrayList<URI>();
+            // Start of user code TrsEventHandlerInitialBase
+            //TODO: Provide the initial list of URIs to populate the TRS log with
+            // End of user code
+    
+            InmemPagedTrs inmemTrs = new PagedTrsFactory().getInmemPagedTrs(50, 50, uris);
+            return inmemTrs;
+        }
+    
+        @Override
+        public void dispose(TrsEventHandler instance) {
+            // Start of user code TrsEventHandlerDispose
+            // End of user code
+        }
+    }
+    
+    static class InmemPagedTrsFactory implements Factory<PagedTrs> {
+        @Inject TrsEventHandler trsEventHandler;
+    
+        @Override
+        public PagedTrs provide() {
+            // Start of user code PagedTrsInitialise
+            // End of user code
+            return (InmemPagedTrs) trsEventHandler;
+        }
+    
+        @Override
+        public void dispose(PagedTrs instance) {
+            // Start of user code PagedTrsDispose
+            // End of user code
+        }
+    }
 }
