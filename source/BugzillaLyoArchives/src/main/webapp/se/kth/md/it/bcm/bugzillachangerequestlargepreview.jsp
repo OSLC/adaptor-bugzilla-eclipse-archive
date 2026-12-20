@@ -372,6 +372,7 @@
         <ul>
         <%
         for(Object next : aBugzillaChangeRequest.getContributor()) {
+            request.setAttribute("aPerson", next);
             %>
             <li> 
             <jsp:include page="/se/kth/md/it/bcm/persontohtml.jsp">
@@ -379,6 +380,7 @@
                 </jsp:include>
             </li> 
             <%
+            request.removeAttribute("aPerson");
         }
         %>
         </ul>
@@ -396,6 +398,7 @@
         <ul>
         <%
         for(Object next : aBugzillaChangeRequest.getCreator()) {
+            request.setAttribute("aPerson", next);
             %>
             <li> 
             <jsp:include page="/se/kth/md/it/bcm/persontohtml.jsp">
@@ -403,6 +406,7 @@
                 </jsp:include>
             </li> 
             <%
+            request.removeAttribute("aPerson");
         }
         %>
         </ul>
@@ -633,17 +637,13 @@
         <dt><c:out value="<%=method.getAnnotation(OslcName.class).value()%>"/></dt>
         <% } %>
         <dd>
-        <ul>
-        <%
-        Iterator<String> subjectItr = aBugzillaChangeRequest.getSubject().iterator();
-        while(subjectItr.hasNext()) {
-            %>
-            <li><c:out value="<%=subjectItr.next()%>"/></li>
-            <%
-        }
+        <% 
+        for(String next : aBugzillaChangeRequest.getSubject()) { 
+            String pillClass = "bg-secondary";
+            if ("Status: Abandoned".equals(next)) pillClass = "bg-danger";
+            out.write("<span class=\"badge rounded-pill " + pillClass + " me-1\">" + next + "</span>"); 
+        } 
         %>
-        </ul>
-        
         </dd>
     </dl>
     <dl class="dl-horizontal">
