@@ -128,6 +128,13 @@ public class Person
         if (asLocalResource) {
             result = result + "{a Local Person Resource} - update Person.toString() to present resource as desired.";
             // Start of user code toString_bodyForLocalResource
+            if (name != null) {
+                result = name;
+            } else if (givenName != null || familyName != null) {
+                result = (givenName != null ? givenName : "") + (givenName != null && familyName != null ? " " : "") + (familyName != null ? familyName : "");
+            } else {
+                result = "Unnamed Person";
+            }
             // End of user code
         }
         else {
