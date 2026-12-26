@@ -11,11 +11,11 @@
     <webServices name="BugzillaLyoArchivesService1" serviceUrlPattern="bugz" resourceUrlPattern="{bugId}" resourceTypes="_MWsmYEO2EfC3rraib_6FVQ"/>
     <specification/>
     <requiredAdaptors xsi:type="oslc4j_ai:GenericRequiredAdaptor" serviceProviderCatalogURI="http://your.host.com/adaptor/services/catalog/singleton" name="GenericRequiredAdaptor"/>
-    <configuration rootServerBaseUrl="http://localhost:8180/" applicationContextPath="/" servletUrlPattern="/services/*" xsi:type="oslc4j_ai:MavenServerConfiguration" jettyPort="8180">
+    <configuration rootServerBaseUrl="http://localhost:8180/" applicationContextPath="/" servletUrlPattern="/services/*" xsi:type="oslc4j_ai:MavenServerConfiguration" jettyPort="8180" doNotRegenerateJspFiles="true">
       <generalConfiguration filesBasePath="../BugzillaLyoArchives/" javaBasePackageName="se.kth.md.it.bcm"/>
       <projectConfiguration lyoVersion="7.0.0-SNAPSHOT" xsi:type="oslc4j_ai:MavenProjectConfiguration" groupId="se.kth.md.it.bcm" artifactId="BugzillaLyoArchives" version="0.3.0-SNAPSHOT"/>
     </configuration>
-    <trsService basePageLimit="50" changeLogPageLimit="50"/>
+    <trsService xsi:type="oslc4j_ai:InmemPagedTrsService" basePageLimit="50" changeLogPageLimit="50"/>
   </adaptorInterfaces>
   <specification>
     <domainSpecifications name="OSLC_CORE" namespaceURI="http://open-services.net/ns/core#" namespacePrefix="//@specification/@domainPrefixes[name='oslc']">

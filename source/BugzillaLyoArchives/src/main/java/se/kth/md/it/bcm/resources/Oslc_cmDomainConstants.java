@@ -36,11 +36,22 @@ public interface Oslc_cmDomainConstants
     @Deprecated(since = "5.0.1")
     public static String CHANGE_MANAGEMENT_DOMAIN = "http://open-services.net/ns/cm#";
     public static String CHANGE_MANAGEMENT_DOMAIN_NAME = "Change_Management";
-    public static String CHANGE_MANAGEMENT_NAMSPACE = "http://open-services.net/ns/cm#"; //Vocabulary namespace for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined 
-    public static String CHANGE_MANAGEMENT_NAMSPACE_PREFIX = "oslc_cm"; //Vocabulary prefix for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined
 
-    public static String CHANGEREQUEST_PATH = "changeRequest";  //the relative path of the resource shape URL.
-    public static String CHANGEREQUEST_NAMESPACE = Oslc_cmDomainConstants.CHANGE_MANAGEMENT_NAMSPACE; //namespace of the rdfs:class the resource describes
-    public static String CHANGEREQUEST_LOCALNAME = "ChangeRequest"; //localName of the rdfs:class the resource describes
-    public static String CHANGEREQUEST_TYPE = CHANGEREQUEST_NAMESPACE + CHANGEREQUEST_LOCALNAME; //fullname of the rdfs:class the resource describes
+    //Vocabulary namespace for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined 
+    public static String CHANGE_MANAGEMENT_NAMSPACE = "http://open-services.net/ns/cm#";
+
+    //Vocabulary prefix for the resources and resource properties, when no explicit vocabulary (describes, or propertyDefinition) is defined
+    public static String CHANGE_MANAGEMENT_NAMSPACE_PREFIX = "oslc_cm"; 
+
+    // the relative path of the resource shape URL.
+    public static String CHANGEREQUEST_PATH = "changeRequest";
+    
+    // namespace of the rdfs:class the resource describes
+    public static String CHANGEREQUEST_NAMESPACE = Oslc_cmDomainConstants.CHANGE_MANAGEMENT_NAMSPACE;
+    
+    // localName of the rdfs:class the resource describes
+    public static String CHANGEREQUEST_LOCALNAME = "ChangeRequest";
+    
+    // fullname of the rdfs:class the resource describes
+    public static String CHANGEREQUEST_TYPE = CHANGEREQUEST_NAMESPACE + CHANGEREQUEST_LOCALNAME;
 }

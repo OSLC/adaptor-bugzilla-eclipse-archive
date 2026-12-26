@@ -117,17 +117,12 @@ public class ServiceProvidersFactory
             new PrefixDefinition(OslcConstants.OSLC_DATA_NAMESPACE_PREFIX, new URI(OslcConstants.OSLC_DATA_NAMESPACE)),
             new PrefixDefinition(OslcConstants.RDF_NAMESPACE_PREFIX, new URI(OslcConstants.RDF_NAMESPACE)),
             new PrefixDefinition(OslcConstants.RDFS_NAMESPACE_PREFIX, new URI(OslcConstants.RDFS_NAMESPACE)),
-            new PrefixDefinition(BugzDomainConstants.BUGZILLA_NAMSPACE_PREFIX, new URI(BugzDomainConstants.BUGZILLA_NAMSPACE))
-,
-            new PrefixDefinition(Oslc_cmDomainConstants.CHANGE_MANAGEMENT_NAMSPACE_PREFIX, new URI(Oslc_cmDomainConstants.CHANGE_MANAGEMENT_NAMSPACE))
-,
-            new PrefixDefinition(DctermsDomainConstants.DUBLIN_CORE_NAMSPACE_PREFIX, new URI(DctermsDomainConstants.DUBLIN_CORE_NAMSPACE))
-,
-            new PrefixDefinition(FoafDomainConstants.FOAF_NAMSPACE_PREFIX, new URI(FoafDomainConstants.FOAF_NAMSPACE))
-,
-            new PrefixDefinition(OslcDomainConstants.OSLC_CORE_NAMSPACE_PREFIX, new URI(OslcDomainConstants.OSLC_CORE_NAMSPACE))
-,
-            new PrefixDefinition(RdfDomainConstants.RDF_NAMSPACE_PREFIX, new URI(RdfDomainConstants.RDF_NAMSPACE))
+            new PrefixDefinition(BugzDomainConstants.BUGZILLA_NAMSPACE_PREFIX, new URI(BugzDomainConstants.BUGZILLA_NAMSPACE)),
+            new PrefixDefinition(Oslc_cmDomainConstants.CHANGE_MANAGEMENT_NAMSPACE_PREFIX, new URI(Oslc_cmDomainConstants.CHANGE_MANAGEMENT_NAMSPACE)),
+            new PrefixDefinition(DctermsDomainConstants.DUBLIN_CORE_NAMSPACE_PREFIX, new URI(DctermsDomainConstants.DUBLIN_CORE_NAMSPACE)),
+            new PrefixDefinition(FoafDomainConstants.FOAF_NAMSPACE_PREFIX, new URI(FoafDomainConstants.FOAF_NAMSPACE)),
+            new PrefixDefinition(OslcDomainConstants.OSLC_CORE_NAMSPACE_PREFIX, new URI(OslcDomainConstants.OSLC_CORE_NAMSPACE)),
+            new PrefixDefinition(RdfDomainConstants.RDF_NAMSPACE_PREFIX, new URI(RdfDomainConstants.RDF_NAMSPACE))        
         };
         serviceProvider.setPrefixDefinitions(prefixDefinitions);
 

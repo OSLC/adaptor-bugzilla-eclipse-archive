@@ -22,8 +22,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
@@ -92,14 +90,14 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 // Start of user code pre_class_code
 // End of user code
 @Path("bugz")
-public class BugzillaCachedAdaptorService1
+public class BugzillaLyoArchivesService1
 {
     @Context private HttpServletRequest httpServletRequest;
     @Context private HttpServletResponse httpServletResponse;
     @Context private UriInfo uriInfo;
     @Inject  private RestDelegate delegate;
 
-    private static final Logger log = LoggerFactory.getLogger(BugzillaCachedAdaptorService1.class);
+    private static final Logger log = LoggerFactory.getLogger(BugzillaLyoArchivesService1.class);
 
     // Start of user code class_attributes
     // End of user code
@@ -107,7 +105,7 @@ public class BugzillaCachedAdaptorService1
     // Start of user code class_methods
     // End of user code
 
-    public BugzillaCachedAdaptorService1()
+    public BugzillaLyoArchivesService1()
     {
         super();
     }

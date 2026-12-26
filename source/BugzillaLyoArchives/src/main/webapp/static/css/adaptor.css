@@ -86,6 +86,7 @@ code {
   border: none !important;
   width: 100% !important;
   height: 100% !important;
+  min-height: 0 !important;
   display: block !important;
   border-radius: 0 0 6px 6px !important;
 }

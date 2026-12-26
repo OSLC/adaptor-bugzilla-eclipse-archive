@@ -91,10 +91,8 @@
     <div class="page-header">
       <h1>Bugzilla Change Requests</h1>
       <div class="alert alert-info" role="alert">
-          Showing ${resources.size()} resources on this page
-          <% if (nextPageUri != null) { %>
-            | <a href="<%= nextPageUri %>">Next Page &raquo;</a>
-          <% } %>
+          Showing&nbsp;${resources.size()} resources on this page
+          <% if (nextPageUri != null) { %><p><a href="<%= nextPageUri %>">Next Page</a></p><% } %>
       </div>
     </div>
         <c:forEach items="${resources}" var="res">

@@ -1,17 +1,42 @@
+// Start of user code Copyright
+/*
+ * Copyright (c) 2020 Contributors to the Eclipse Foundation
+ *
+ * See the NOTICE file(s) distributed with this work for additional
+ * information regarding copyright ownership.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License 1.0 which is available at
+ * http://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Simple
+ */
+// End of user code
+
 package se.kth.md.it.bcm;
 
+
+// spotless:off
 import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
-
+import jakarta.servlet.ServletContextEvent;
 import java.util.List;
 import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import se.kth.md.it.bcm.bugzilla.Bug;
-import se.kth.md.it.bcm.bugzilla.BugzillaArchive;
+import org.eclipse.lyo.oslc4j.core.model.ServiceProvider;
+import org.eclipse.lyo.oslc4j.core.OSLC4JUtils;
+import org.eclipse.lyo.oslc4j.core.model.AbstractResource;
+import se.kth.md.it.bcm.servlet.ServiceProviderCatalogSingleton;
+import se.kth.md.it.bcm.ServiceProviderInfo;
 import se.kth.md.it.bcm.resources.BugzillaChangeRequest;
+import se.kth.md.it.bcm.resources.ChangeRequest;
 import se.kth.md.it.bcm.resources.Person;
+import se.kth.md.it.bcm.resources.Type;
+
+import org.eclipse.lyo.oslc4j.trs.server.TrsEventHandler;
+
 
 // Start of user code imports
 import jakarta.servlet.ServletException;
@@ -22,14 +47,22 @@ import java.net.URISyntaxException;
 import java.util.*;
 
 import jakarta.ws.rs.WebApplicationException;
+
+import se.kth.md.it.bcm.bugzilla.Bug;
+import se.kth.md.it.bcm.bugzilla.BugzillaArchive;
+// End of user code
+// spotless:on
+
+// Start of user code pre_class_code
 // End of user code
 
 public class RestDelegate {
 
     private static final Logger log = LoggerFactory.getLogger(RestDelegate.class);
 
+    
+    @Inject TrsEventHandler trsEventHandler;
     @Inject ResourcesFactory resourcesFactory;
-
     // Start of user code class_attributes
 	public static final String LYO_PRODUCT_NAME = "Lyo";
 	public static final int LYO_PRODUCT_ID = 2;
@@ -54,6 +87,7 @@ public class RestDelegate {
     public RestDelegate() {
         log.trace("Delegate is initialized");
     }
+    
     
     // Start of user code class_methods
 	public static String getBugzillaUri() {
@@ -306,6 +340,10 @@ public class RestDelegate {
 	}
 	// End of user code
 
+    //The methods contextInitializeServletListener() and contextDestroyServletListener() no longer exits
+    //Migrate any user-specific code blocks to the class se.kth.md.it.bcm.servlet.ServletListener
+    //Any user-specific code should be found in *.lost files.
+
     public static ServiceProviderInfo[] getServiceProviderInfos(HttpServletRequest httpServletRequest)
     {
         ServiceProviderInfo[] serviceProviderInfos = {};
@@ -320,6 +358,7 @@ public class RestDelegate {
     {
         List<BugzillaChangeRequest> resources = null;
         
+        
         // Start of user code queryBugzillaChangeRequests
 		try {
 			List<Bug> bugList = getBugsByComponent(
@@ -333,9 +372,13 @@ public class RestDelegate {
         return resources;
     }
 
+
+
+
     public BugzillaChangeRequest getBugzillaChangeRequest(HttpServletRequest httpServletRequest, final String bugId)
     {
         BugzillaChangeRequest aResource = null;
+        
         
         // Start of user code getBugzillaChangeRequest
 		try {
@@ -346,6 +389,8 @@ public class RestDelegate {
 		// End of user code
         return aResource;
     }
+
+
 
     public String getETagFromBugzillaChangeRequest(final BugzillaChangeRequest aResource)
     {
