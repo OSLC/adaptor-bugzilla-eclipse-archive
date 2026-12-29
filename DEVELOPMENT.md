@@ -2,7 +2,7 @@
 
 The single Maven module is `source/BugzillaLyoArchives`, packaged as a WAR.
 Bugzilla data comes from the bundled XML export; no live Bugzilla service is needed.
-Normal builds use the Lyo `7.0.0.Beta4` BOM.
+Normal builds use the Lyo BOM from tagged releases.
 
 ## Prerequisites
 
@@ -24,8 +24,9 @@ SpotBugs is an explicit additional check; review its findings before submitting:
 
 SpotBugs currently reports the generated `servlet.Application` sharing the simple
 name of its Jakarta superclass (`NM_SAME_SIMPLE_NAME_AS_SUPERCLASS`). The generator
-model is absent from this checkout; the finding remains visible instead of being
-suppressed. Spotless checks handwritten tests and preserves generated main sources.
+model lives in `model/BugzillaLyoArchives-Model`; the finding remains visible instead
+of being suppressed. Spotless checks handwritten tests and preserves generated main
+sources.
 
 ```sh
 cd source/BugzillaLyoArchives

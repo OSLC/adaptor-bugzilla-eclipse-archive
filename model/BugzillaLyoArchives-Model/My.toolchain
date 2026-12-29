@@ -13,7 +13,7 @@
     <requiredAdaptors xsi:type="oslc4j_ai:GenericRequiredAdaptor" serviceProviderCatalogURI="http://your.host.com/adaptor/services/catalog/singleton" name="GenericRequiredAdaptor"/>
     <configuration rootServerBaseUrl="http://localhost:8180/" applicationContextPath="/" servletUrlPattern="/services/*" xsi:type="oslc4j_ai:MavenServerConfiguration" jettyPort="8180" doNotRegenerateJspFiles="true">
       <generalConfiguration filesBasePath="../BugzillaLyoArchives/" javaBasePackageName="se.kth.md.it.bcm"/>
-      <projectConfiguration lyoVersion="7.0.0-SNAPSHOT" xsi:type="oslc4j_ai:MavenProjectConfiguration" groupId="se.kth.md.it.bcm" artifactId="BugzillaLyoArchives" version="0.3.0-SNAPSHOT"/>
+      <projectConfiguration lyoVersion="7.0.0.Beta5" xsi:type="oslc4j_ai:MavenProjectConfiguration" groupId="se.kth.md.it.bcm" artifactId="BugzillaLyoArchives" version="0.3.0-SNAPSHOT"/>
     </configuration>
     <trsService xsi:type="oslc4j_ai:InmemPagedTrsService" basePageLimit="50" changeLogPageLimit="50"/>
   </adaptorInterfaces>
